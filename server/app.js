@@ -1,12 +1,14 @@
-const express = require("express")
-const app = express()
-app.use(express.json())
+const express = require("express");
+const app = express();
 
+app.use(express.json());
 
+// Routes
+const productRoutes = require("./routes/productRoutes");
+const navigationRoutes = require("./routes/navigationRoutes");
 
-const productRoutes = require("./routes/productRoutes")
-app.use(productRoutes)
+// Register Routes
+app.use(productRoutes);
+app.use(navigationRoutes);
 
-
-
-module.exports = app
+module.exports = app;
