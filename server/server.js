@@ -1,0 +1,9 @@
+// وظیفه: روشن کردن سرور
+
+const app = require("./app")
+
+
+app.listen(4000 , () => {
+    console.log('Server running on port 4000');
+    
+})
