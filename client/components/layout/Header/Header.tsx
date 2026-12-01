@@ -1,3 +1,4 @@
+import Navigation from '@/features/navigation/components/Navigation';
 import AnnouncementBar from './AnnouncementBar'
 import DesktopHeader from './DesktopHeader';
 
@@ -12,7 +13,7 @@ export default function Header() {
       <AnnouncementBar />
        <DesktopHeader />
         <MobileHeader />
-
+        <Navigation />
   
     </div>
   )

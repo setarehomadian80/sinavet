@@ -1,5 +1,8 @@
 const pool = require("../config/db");
 
+
+
+
 const buildTree = (items, parentId = null) => {
     return items
         .filter(item => item.parent_id === parentId)
@@ -8,6 +11,8 @@ const buildTree = (items, parentId = null) => {
             children: buildTree(items, item.id)
         }));
 };
+
+
 
 const getNavigation = async () => {
     const result = await pool.query(`
