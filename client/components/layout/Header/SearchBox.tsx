@@ -2,7 +2,7 @@ import { Search } from "lucide-react";
 
 export default function SearchBox() {
   return (
-    <div className="w-full ">
+    <div className="w-full relative ">
       <input
         type="text"
         placeholder="جستجو"
@@ -17,7 +17,7 @@ export default function SearchBox() {
           outline-none
         "
       />
-
+{/* 
       <Search
         size={20}
         className="absolute
@@ -25,7 +25,7 @@ export default function SearchBox() {
          -translate-y-1/2 
          text-gray-500 
          pointer-events-none"
-      />
+      /> */}
     </div>
   );
 }
