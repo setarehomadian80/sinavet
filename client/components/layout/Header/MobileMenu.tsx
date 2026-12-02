@@ -124,8 +124,8 @@ export default function MobileMenu() {
       <SheetContent
         side="right"
         dir="rtl"
-        className="w-[280px] overflow-y-auto px-4 py-6
-         [scrollbar-width:none] [&::-webkit-scrollbar]:hidden
+        className="w-70 overflow-y-auto px-4 py-6
+         scrollbar-none [&::-webkit-scrollbar]:hidden
         "
       >
         <SheetHeader className="mt-10">

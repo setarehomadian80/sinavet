@@ -48,7 +48,7 @@ export default function ProductCard({
         href={`/products/${product.slug}`}
         className="block w-full"
       >
-        <div className="relative aspect-[5/6] w-full overflow-hidden rounded-[20px] bg-white">
+        <div className="relative aspect-5/6 w-full overflow-hidden rounded-[20px] bg-white">
           {product.image_url ? (
             <Image
               src={product.image_url}
