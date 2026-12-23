@@ -1,3 +1,8 @@
+"use client";
+
+import { useState } from "react";
+import ProductQuickView from "./ProductQuickView";
+
 import Image from "next/image";
 import Link from "next/link";
 
@@ -7,11 +12,11 @@ interface ProductCardProps {
   product: Product;
 }
 
-export default function ProductCard({
-  product,
-}: ProductCardProps) {
+export default function ProductCard({ product }: ProductCardProps) {
   const price = Number(product.price);
   const discountPrice = Number(product.discount_price);
+
+  const [isQuickViewOpen, setIsQuickViewOpen] = useState(false);
 
   const hasDiscount =
     product.has_discount &&
@@ -22,11 +27,11 @@ export default function ProductCard({
   const finalPrice = hasDiscount ? discountPrice : price;
 
   const isDog = product.categories.some((category) =>
-    category.href.startsWith("/dog/")
+    category.href.startsWith("/dog/"),
   );
 
   const isCat = product.categories.some((category) =>
-    category.href.startsWith("/cat/")
+    category.href.startsWith("/cat/"),
   );
 
   const categoryTitle =
@@ -41,14 +46,21 @@ export default function ProductCard({
   return (
     <article
       dir="rtl"
-      className="flex h-full w-full flex-col items-center bg-[#F3F8F9] p-3 text-center"
+      className="
+      group flex h-full 
+      w-full flex-col items-center
+       p-3 text-center
+        shadow-[0_3px_12px_rgba(0,0,0,0.08)]
+        transition-shadow duration-300
+        hover:shadow-[0_6px_18px_rgba(0,0,0,0.13)]
+       "
     >
       {/* Product Image */}
-      <Link
-        href={`/products/${product.slug}`}
-        className="block w-full"
-      >
-        <div className="relative aspect-5/6 w-full overflow-hidden rounded-[20px] bg-white">
+      <div className="relative aspect-4/3 w-full overflow-hidden rounded-[20px] bg-white">
+        <Link
+          href={`/products/${product.slug}`}
+          className="absolute inset-0 block"
+        >
           {product.image_url ? (
             <Image
               src={product.image_url}
@@ -62,19 +74,32 @@ export default function ProductCard({
               تصویر موجود نیست
             </div>
           )}
-        </div>
-      </Link>
+        </Link>
+
+        {/* Quick View Button */}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setIsQuickViewOpen(true)}
+          className="
+      absolute inset-x-0 bottom-0 z-10
+      w-full bg-[#14568F]
+      py-2 text-sm font-bold text-white
+      transition-transform duration-300 ease-out
+      [@media(hover:hover)]:translate-y-full
+      group-hover:translate-y-0
+      group-focus-within:translate-y-0
+    "
+        >
+          مشاهده
+        </button>
+      </div>
 
       {/* Category */}
-      <span className="mt-3 text-xs text-[#8A8A8A]">
-        {categoryTitle}
-      </span>
+      <span className="mt-3 text-xs text-[#8A8A8A]">{categoryTitle}</span>
 
       {/* Product Name */}
-      <Link
-        href={`/products/${product.slug}`}
-        className="mt-1"
-      >
+      <Link href={`/products/${product.slug}`} className="mt-1">
         <h3 className="line-clamp-2 min-h-12 text-sm font-medium leading-6 text-[#344C63] sm:text-base">
           {product.name}
         </h3>
@@ -95,9 +120,7 @@ export default function ProductCard({
             </span>
           </>
         ) : (
-          <span className="text-sm text-gray-500">
-            ناموجود
-          </span>
+          <span className="text-sm text-gray-500">ناموجود</span>
         )}
       </div>
 
@@ -109,6 +132,14 @@ export default function ProductCard({
       >
         افزودن به سبد خرید
       </button>
+
+      {/* Quick View Modal */}
+      {isQuickViewOpen && (
+        <ProductQuickView
+          product={product}
+          onClose={() => setIsQuickViewOpen(false)}
+        />
+      )}
     </article>
   );
 }

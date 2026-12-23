@@ -1,4 +1,3 @@
-
 const pool = require("../config/db");
 
 // ==========================================
@@ -51,7 +50,7 @@ const getProductById = async (id) => {
       ${baseQuery}
       WHERE p.id = $1
     `,
-    [id]
+    [id],
   );
 
   return rows[0] || null;
@@ -67,7 +66,7 @@ const getProductBySlug = async (slug) => {
       ${baseQuery}
       WHERE p.slug = $1
     `,
-    [slug]
+    [slug],
   );
 
   return rows[0] || null;
@@ -89,7 +88,7 @@ const getProductsByCategory = async (categoryId) => {
       )
       ORDER BY p.id ASC
     `,
-    [categoryId]
+    [categoryId],
   );
 
   return rows;
@@ -113,7 +112,7 @@ const getProductsByCategoryHref = async (href) => {
       )
       ORDER BY p.id ASC
     `,
-    [href]
+    [href],
   );
 
   return rows;
@@ -178,12 +177,11 @@ const createProduct = async (data) => {
         price,
         discount_price,
         image_url,
-        discount_price !== null &&
-          Number(discount_price) < Number(price),
+        discount_price !== null && Number(discount_price) < Number(price),
         rating,
         is_available,
         category_ids[0],
-      ]
+      ],
     );
 
     const product = rows[0];
@@ -198,14 +196,13 @@ const createProduct = async (data) => {
           VALUES ($1, $2)
           ON CONFLICT DO NOTHING
         `,
-        [product.id, categoryId]
+        [product.id, categoryId],
       );
     }
 
-    const result = await client.query(
-      `${baseQuery} WHERE p.id = $1`,
-      [product.id]
-    );
+    const result = await client.query(`${baseQuery} WHERE p.id = $1`, [
+      product.id,
+    ]);
 
     await client.query("COMMIT");
 
@@ -248,7 +245,7 @@ const updateProduct = async (id, data) => {
         WHERE id = $1
         FOR UPDATE
       `,
-      [id]
+      [id],
     );
 
     if (!existing.rows.length) {
@@ -267,16 +264,10 @@ const updateProduct = async (id, data) => {
     }
 
     // Update discount status
-    if (
-      data.price !== undefined ||
-      data.discount_price !== undefined
-    ) {
+    if (data.price !== undefined || data.discount_price !== undefined) {
       const current = existing.rows[0];
 
-      const price =
-        data.price !== undefined
-          ? data.price
-          : current.price;
+      const price = data.price !== undefined ? data.price : current.price;
 
       const discountPrice =
         data.discount_price !== undefined
@@ -284,8 +275,7 @@ const updateProduct = async (id, data) => {
           : current.discount_price;
 
       values.push(
-        discountPrice !== null &&
-          Number(discountPrice) < Number(price)
+        discountPrice !== null && Number(discountPrice) < Number(price),
       );
 
       updates.push(`has_discount = $${values.length}`);
@@ -301,16 +291,13 @@ const updateProduct = async (id, data) => {
           SET ${updates.join(", ")}
           WHERE id = $${values.length}
         `,
-        values
+        values,
       );
     }
 
     // Update product categories
     if (data.category_ids !== undefined) {
-      if (
-        !Array.isArray(data.category_ids) ||
-        !data.category_ids.length
-      ) {
+      if (!Array.isArray(data.category_ids) || !data.category_ids.length) {
         throw new Error("At least one category is required");
       }
 
@@ -319,7 +306,7 @@ const updateProduct = async (id, data) => {
           DELETE FROM public.product_categories
           WHERE product_id = $1
         `,
-        [id]
+        [id],
       );
 
       for (const categoryId of data.category_ids) {
@@ -332,7 +319,7 @@ const updateProduct = async (id, data) => {
             VALUES ($1, $2)
             ON CONFLICT DO NOTHING
           `,
-          [id, categoryId]
+          [id, categoryId],
         );
       }
 
@@ -343,14 +330,11 @@ const updateProduct = async (id, data) => {
           SET category_id = $1
           WHERE id = $2
         `,
-        [data.category_ids[0], id]
+        [data.category_ids[0], id],
       );
     }
 
-    const result = await client.query(
-      `${baseQuery} WHERE p.id = $1`,
-      [id]
-    );
+    const result = await client.query(`${baseQuery} WHERE p.id = $1`, [id]);
 
     await client.query("COMMIT");
 
@@ -374,7 +358,7 @@ const deleteProduct = async (id) => {
       WHERE id = $1
       RETURNING id
     `,
-    [id]
+    [id],
   );
 
   return result.rowCount > 0;
@@ -394,7 +378,7 @@ const searchProducts = async (keyword) => {
         OR p.description ILIKE $1
       ORDER BY p.id ASC
     `,
-    [`%${keyword}%`]
+    [`%${keyword}%`],
   );
 
   return rows;
@@ -454,18 +438,23 @@ const filterProducts = async (filters = {}) => {
   }
 
   if (href) {
+      console.log("Received href:", href);
+
     values.push(href);
 
     conditions.push(`
-      EXISTS (
-        SELECT 1
-        FROM public.product_categories pc
-        JOIN public.navigation n
-          ON n.id = pc.category_id
-        WHERE pc.product_id = p.id
-        AND n.href = $${values.length}
+    EXISTS (
+      SELECT 1
+      FROM public.product_categories pc
+      JOIN public.navigation n
+        ON n.id = pc.category_id
+      WHERE pc.product_id = p.id
+      AND (
+        n.href = $${values.length}
+        OR n.href LIKE ($${values.length} || '/%')
       )
-    `);
+    )
+  `);
   }
 
   if (search) {
@@ -488,16 +477,12 @@ const filterProducts = async (filters = {}) => {
 
   if (minPrice !== undefined && minPrice !== "") {
     values.push(minPrice);
-    conditions.push(
-      `${effectivePrice} >= $${values.length}`
-    );
+    conditions.push(`${effectivePrice} >= $${values.length}`);
   }
 
   if (maxPrice !== undefined && maxPrice !== "") {
     values.push(maxPrice);
-    conditions.push(
-      `${effectivePrice} <= $${values.length}`
-    );
+    conditions.push(`${effectivePrice} <= $${values.length}`);
   }
 
   if (discount === true || discount === "true") {
@@ -528,20 +513,13 @@ const filterProducts = async (filters = {}) => {
     `,
   };
 
-  const orderBy =
-    Object.prototype.hasOwnProperty.call(sortOptions, sort)
-      ? sortOptions[sort]
-      : "p.id ASC";
+  const orderBy = Object.prototype.hasOwnProperty.call(sortOptions, sort)
+    ? sortOptions[sort]
+    : "p.id ASC";
 
-  const currentPage = Math.max(
-    1,
-    parseInt(page, 10) || 1
-  );
+  const currentPage = Math.max(1, parseInt(page, 10) || 1);
 
-  const pageSize = Math.min(
-    100,
-    Math.max(1, parseInt(limit, 10) || 16)
-  );
+  const pageSize = Math.min(100, Math.max(1, parseInt(limit, 10) || 16));
 
   const offset = (currentPage - 1) * pageSize;
 
@@ -552,7 +530,7 @@ const filterProducts = async (filters = {}) => {
       FROM public.products p
       ${whereClause}
     `,
-    values
+    values,
   );
 
   const total = Number(countResult.rows[0].total);
@@ -566,7 +544,7 @@ const filterProducts = async (filters = {}) => {
       LIMIT $${values.length + 1}
       OFFSET $${values.length + 2}
     `,
-    [...values, pageSize, offset]
+    [...values, pageSize, offset],
   );
 
   return {
@@ -597,6 +575,50 @@ const getBrands = async () => {
 };
 
 // ==========================================
+// 12. GET Mazing Deals
+// ==========================================
+const getAmazingDeals = async ({ page = 1, limit = 5 } = {}) => {
+  const offset = (page - 1) * limit;
+
+  const { rows } = await pool.query(
+    `
+    ${baseQuery}
+    WHERE
+      p.price > 0
+      AND p.discount_price > 0
+      AND p.discount_price < p.price
+    ORDER BY
+      ((p.price - p.discount_price)::numeric / p.price) DESC,
+      (p.price - p.discount_price) DESC,
+      p.id ASC
+    LIMIT $1 OFFSET $2
+    `,
+    [limit, offset],
+  );
+
+  const countResult = await pool.query(`
+    SELECT COUNT(*)
+    FROM public.products
+    WHERE price > 0
+      AND discount_price > 0
+      AND discount_price < price
+  `);
+
+  const total = Number(countResult.rows[0].count);
+  const totalPages = Math.ceil(total / limit);
+
+  return {
+    products: rows,
+    pagination: {
+      total,
+      page,
+      limit,
+      totalPages,
+    },
+  };
+};
+
+// ==========================================
 // Exports
 // ==========================================
 
@@ -613,4 +635,5 @@ module.exports = {
   getDiscountedProducts,
   filterProducts,
   getBrands,
+  getAmazingDeals,
 };

@@ -14,6 +14,7 @@ const {
   addProduct,
   editProduct,
   removeProduct,
+  getAmazingDeals,
 } = require("../controllers/productController");
 
 // GET Products
@@ -27,6 +28,9 @@ router.get("/products/brands", getBrands);
 
 // GET Discounted Products
 router.get("/products/discounted", getDiscountedProducts);
+
+// GET Amazing Deals
+router.get("/products/amazing-deals", getAmazingDeals);
 
 // Search Products
 router.get("/products/search", searchProducts);

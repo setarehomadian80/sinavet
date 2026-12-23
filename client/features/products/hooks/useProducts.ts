@@ -12,6 +12,7 @@ import {
   getDiscountedProducts,
   filterProducts,
   getBrands,
+  getAmazingDeals
 } from "../api/productApi";
 
 import type { ProductFilters } from "../types";
@@ -96,3 +97,14 @@ export const useBrands = () => {
     queryFn: getBrands,
   });
 };
+
+
+export const useAmazingDeals  = (
+  page : number = 1,
+  limit : number = 5
+) => {
+  return useQuery({
+    queryKey: ["products" , "amazing-deals" , page , limit],
+    queryFn: () => getAmazingDeals(page, limit)
+  })
+}

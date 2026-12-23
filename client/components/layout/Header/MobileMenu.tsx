@@ -13,8 +13,8 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-import { useNavigation } from "@/features/navigation/hooks/useNavigation";
-import type { NavigationItem } from "@/features/navigation/types";
+import { useNavigation } from "@/features/DesktopNavigation/hooks/useNavigation";
+import type { NavigationItem } from "@/features/DesktopNavigation/types";
 
 import SearchBox from "./SearchBox";
 

@@ -103,3 +103,17 @@ export const getBrands = async (): Promise<string[]> => {
 
   return data;
 };
+// دریافت محصولات پیشنهاد شگفت‌انگیز
+export const getAmazingDeals = async (
+  page: number = 1,
+  limit: number = 5
+): Promise<ProductsResponse> => {
+  const { data } = await api.get<ProductsResponse>(
+    "/products/amazing-deals",
+    {
+      params: { page, limit },
+    }
+  );
+
+  return data;
+};

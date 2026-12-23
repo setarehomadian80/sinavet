@@ -1,7 +1,7 @@
 import Logo from "./logo";
 import SearchBox from "./SearchBox";
 import LoginButton from "./LoginButton";
-import CartButton from "./CartButton";
+import CartButton from "./ShoppingCartButton";
 // import DesktopNavigation from "./DesktopNavigation";
 
 export default function DesktopHeader() {
@@ -21,10 +21,6 @@ export default function DesktopHeader() {
         </div>
 
       </div>
-
-      {/* Navigation */}
-      {/* <DesktopNavigation /> */}
-
     </header>
   );
 }

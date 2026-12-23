@@ -1,4 +1,4 @@
-import Navigation from "@/features/navigation/components/Navigation";
+import Navigation from "@/features/DesktopNavigation/components/Navigation";
 import AnnouncementBar from "./AnnouncementBar";
 import DesktopHeader from "./DesktopHeader";
 import { Suspense } from "react";

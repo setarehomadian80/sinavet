@@ -284,6 +284,37 @@ const getBrands = async (req, res) => {
 };
 
 // ==========================================
+// 13. Get Amazing Deals
+// ==========================================
+
+
+const getAmazingDeals = async (req, res) => {
+  try {
+    const { page = 1, limit = 5 } = req.query;
+
+    if (
+      !isValidId(page) ||
+      !isValidId(limit) ||
+      Number(limit) > 30
+    ) {
+      return res.status(400).json({
+        message: "Invalid pagination parameters",
+      });
+    }
+
+    const products = await productService.getAmazingDeals({
+      page: Number(page),
+      limit: Number(limit),
+    });
+
+    res.status(200).json(products);
+
+  } catch (error) {
+    handleError(res, error);
+  }
+};
+
+// ==========================================
 // Validation Helpers
 // ==========================================
 
@@ -422,4 +453,5 @@ module.exports = {
   getDiscountedProducts,
   getFilteredProducts,
   getBrands,
+  getAmazingDeals
 };

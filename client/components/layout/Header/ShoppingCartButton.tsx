@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ShoppingCart } from "lucide-react";
 
-export default function CartButton() {
+export default function ShoppingCartButton() {
   return (
     <Link
       href="/cart"
